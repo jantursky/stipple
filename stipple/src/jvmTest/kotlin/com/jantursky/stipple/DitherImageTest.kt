@@ -93,7 +93,8 @@ class DitherImageTest {
 
     private fun gradientContent() =
         Modifier.background(
-            androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Black, Color.White)),
+            androidx.compose.ui.graphics.Brush
+                .horizontalGradient(listOf(Color.Black, Color.White)),
         )
 
     @Test

@@ -109,7 +109,11 @@ class ImageDitherTest {
     }
 
     // The 1.1.0 implementation, kept here so the kernel table is pinned to what shipped.
-    private class Tap(val dx: Int, val dy: Int, val weight: Float)
+    private class Tap(
+        val dx: Int,
+        val dy: Int,
+        val weight: Float,
+    )
 
     private fun reference(
         tones: FloatArray,
@@ -125,7 +129,11 @@ class ImageDitherTest {
             for (column in 0 until columns) {
                 val i = row * columns + column
                 val wanted = work[i].coerceIn(0f, 1f)
-                val level = kotlin.math.floor(wanted * top + 0.5f).toInt().coerceIn(0, top)
+                val level =
+                    kotlin.math
+                        .floor(wanted * top + 0.5f)
+                        .toInt()
+                        .coerceIn(0, top)
                 out[i] = level
                 val error = wanted - level.toFloat() / top
                 for (tap in taps) {
@@ -149,12 +157,35 @@ class ImageDitherTest {
     fun floydSteinbergAndAtkinsonMatchTheFirstRelease() {
         val fs = listOf(Tap(1, 0, 7f / 16f), Tap(-1, 1, 3f / 16f), Tap(0, 1, 5f / 16f), Tap(1, 1, 1f / 16f))
         val atkinson =
-            listOf(Tap(1, 0, 1f / 8f), Tap(2, 0, 1f / 8f), Tap(-1, 1, 1f / 8f), Tap(0, 1, 1f / 8f), Tap(1, 1, 1f / 8f), Tap(0, 2, 1f / 8f))
+            listOf(
+                Tap(1, 0, 1f / 8f),
+                Tap(2, 0, 1f / 8f),
+                Tap(-1, 1, 1f / 8f),
+                Tap(0, 1, 1f / 8f),
+                Tap(1, 1, 1f / 8f),
+                Tap(
+                    0,
+                    2,
+                    1f / 8f,
+                ),
+            )
         assertTrue(reference(gradient, 40, 30, 2, fs).contentEquals(gradientRun(DitherAlgorithm.FloydSteinberg)))
         assertTrue(reference(gradient, 40, 30, 2, atkinson).contentEquals(gradientRun(DitherAlgorithm.Atkinson)))
-        assertTrue(reference(gradient, 40, 30, 3, fs).contentEquals(
-            ditherCells(gradient, FloatArray(gradient.size) { 1f }, 40, 30, DitherAlgorithm.FloydSteinberg, DitherPatterns.Bayer8, 3),
-        ))
+        assertTrue(
+            reference(gradient, 40, 30, 3, fs).contentEquals(
+                ditherCells(
+                    gradient,
+                    FloatArray(gradient.size) {
+                        1f
+                    },
+                    40,
+                    30,
+                    DitherAlgorithm.FloydSteinberg,
+                    DitherPatterns.Bayer8,
+                    3,
+                ),
+            ),
+        )
     }
 
     @Test
@@ -193,13 +224,28 @@ class ImageDitherTest {
         val plain = ditherCells(tones, alpha, 6, 2, DitherAlgorithm.FloydSteinberg, DitherPatterns.Bayer8, 2)
         val serpentine =
             ditherCells(
-                tones, alpha, 6, 2, DitherAlgorithm.FloydSteinberg, DitherPatterns.Bayer8, 2,
+                tones,
+                alpha,
+                6,
+                2,
+                DitherAlgorithm.FloydSteinberg,
+                DitherPatterns.Bayer8,
+                2,
                 ImageDitherOptions(serpentine = true),
             )
         // Row 0 is untouched. Row 1 scanned right to left gives what a left-to-right scan of the reversed row gives.
         assertEquals(plain.toList().subList(0, 6), serpentine.toList().subList(0, 6))
         val reversedRow = floatArrayOf(0.35f, 0.7f, 0.6f, 0.5f, 0.4f, 0.3f)
-        val expected = ditherCells(reversedRow, FloatArray(6) { 1f }, 6, 1, DitherAlgorithm.FloydSteinberg, DitherPatterns.Bayer8, 2)
+        val expected =
+            ditherCells(
+                reversedRow,
+                FloatArray(6) { 1f },
+                6,
+                1,
+                DitherAlgorithm.FloydSteinberg,
+                DitherPatterns.Bayer8,
+                2,
+            )
         assertEquals(expected.reversed(), serpentine.toList().subList(6, 12))
     }
 
@@ -208,7 +254,10 @@ class ImageDitherTest {
         for (algorithm in DitherAlgorithm.entries.filter { it != DitherAlgorithm.Ordered }) {
             val off = gradientRun(algorithm, ImageDitherOptions(serpentine = false))
             assertTrue(off.contentEquals(gradientRun(algorithm)), "$algorithm default")
-            assertFalse(off.contentEquals(gradientRun(algorithm, ImageDitherOptions(serpentine = true))), "$algorithm on")
+            assertFalse(
+                off.contentEquals(gradientRun(algorithm, ImageDitherOptions(serpentine = true))),
+                "$algorithm on",
+            )
         }
     }
 
@@ -275,7 +324,17 @@ class ImageDitherTest {
         val gray = IntArray(16) { 0xFF808080.toInt() }
         val grid = CellGrid(cell = 2f, columns = 4, rows = 4)
         val samples = sampleCells(gray, 4, 4, grid, options)
-        val out = ditherCells(samples.luminance, samples.alpha, 4, 4, DitherAlgorithm.Ordered, DitherPatterns.Bayer4, 2, options)
+        val out =
+            ditherCells(
+                samples.luminance,
+                samples.alpha,
+                4,
+                4,
+                DitherAlgorithm.Ordered,
+                DitherPatterns.Bayer4,
+                2,
+                options,
+            )
         return out.sum() / out.size.toFloat()
     }
 
@@ -297,16 +356,30 @@ class ImageDitherTest {
     @Test
     fun strengthZeroRoundsEveryCellOnItsOwn() {
         val out = run(0.4f, DitherAlgorithm.FloydSteinberg)
-        val rounded = ditherCells(
-            FloatArray(32 * 32) { 0.4f }, FloatArray(32 * 32) { 1f }, 32, 32,
-            DitherAlgorithm.FloydSteinberg, DitherPatterns.Bayer8, 2, ImageDitherOptions(strength = 0f),
-        )
+        val rounded =
+            ditherCells(
+                FloatArray(32 * 32) { 0.4f },
+                FloatArray(32 * 32) { 1f },
+                32,
+                32,
+                DitherAlgorithm.FloydSteinberg,
+                DitherPatterns.Bayer8,
+                2,
+                ImageDitherOptions(strength = 0f),
+            )
         assertTrue(rounded.all { it == 0 }, "0.4 rounds to paper with no error pushed on")
         assertTrue(out.any { it == 1 })
-        val high = ditherCells(
-            FloatArray(4) { 0.6f }, FloatArray(4) { 1f }, 2, 2,
-            DitherAlgorithm.Stucki, DitherPatterns.Bayer8, 2, ImageDitherOptions(strength = 0f),
-        )
+        val high =
+            ditherCells(
+                FloatArray(4) { 0.6f },
+                FloatArray(4) { 1f },
+                2,
+                2,
+                DitherAlgorithm.Stucki,
+                DitherPatterns.Bayer8,
+                2,
+                ImageDitherOptions(strength = 0f),
+            )
         assertTrue(high.all { it == 1 })
     }
 
@@ -358,7 +431,13 @@ class ImageDitherTest {
 
     private fun gradientRun0(check: () -> Unit) =
         ditherCells(
-            gradient, FloatArray(gradient.size) { 1f }, 40, 30, DitherAlgorithm.Stucki, DitherPatterns.Bayer8, 2,
+            gradient,
+            FloatArray(gradient.size) { 1f },
+            40,
+            30,
+            DitherAlgorithm.Stucki,
+            DitherPatterns.Bayer8,
+            2,
             checkCancelled = check,
         )
 }

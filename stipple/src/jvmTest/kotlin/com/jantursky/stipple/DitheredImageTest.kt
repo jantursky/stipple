@@ -1,10 +1,10 @@
 package com.jantursky.stipple
 
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.toPixelMap
-import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.toPixelMap
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -14,7 +14,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class DitheredImageTest {
-    private val theme = StippleTheme.Light.copy(cell = androidx.compose.ui.unit.Dp(2f))
+    private val theme =
+        StippleTheme.Light.copy(
+            cell =
+                androidx.compose.ui.unit
+                    .Dp(2f),
+        )
 
     private fun source(
         width: Int,
@@ -65,12 +70,22 @@ class DitheredImageTest {
             val a = image.dithered(2f, theme, algorithm = DitherAlgorithm.Stucki, options = options).toPixelMap()
             val b = image.dithered(2f, theme, algorithm = DitherAlgorithm.Stucki, options = options).toPixelMap()
             for (y in 0 until 30) for (x in 0 until 40) assertEquals(a[x, y], b[x, y])
-            val grid = com.jantursky.stipple.internal.cellGrid(40f, 30f, 2f)
+            val grid =
+                com.jantursky.stipple.internal
+                    .cellGrid(40f, 30f, 2f)
             val pixels = IntArray(40 * 30)
             image.readPixels(pixels, 0, 0, 40, 30)
             val levels =
                 com.jantursky.stipple.internal.ditherPixels(
-                    pixels, 40, 30, grid, theme, DitherPatterns.Bayer4, DitherAlgorithm.Stucki, false, options,
+                    pixels,
+                    40,
+                    30,
+                    grid,
+                    theme,
+                    DitherPatterns.Bayer4,
+                    DitherAlgorithm.Stucki,
+                    false,
+                    options,
                 )
             for (row in 0 until grid.rows) {
                 for (column in 0 until grid.columns) {

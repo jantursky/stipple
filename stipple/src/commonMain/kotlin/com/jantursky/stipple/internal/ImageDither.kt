@@ -20,10 +20,11 @@ internal class CellSamples(
 )
 
 /** Linear-light value of every sRGB byte, so linear luminance costs a lookup per channel. */
-private val LINEAR = FloatArray(256) { i ->
-    val c = i / 255f
-    if (c <= 0.04045f) c / 12.92f else ((c + 0.055f) / 1.055f).pow(2.4f)
-}
+private val LINEAR =
+    FloatArray(256) { i ->
+        val c = i / 255f
+        if (c <= 0.04045f) c / 12.92f else ((c + 0.055f) / 1.055f).pow(2.4f)
+    }
 
 private fun encodeSrgb(linear: Float): Float {
     val l = linear.coerceIn(0f, 1f)
@@ -210,9 +211,16 @@ private val ATKINSON =
 private val SIERRA =
     kernel(
         32,
-        tap(1, 0, 5), tap(2, 0, 3),
-        tap(-2, 1, 2), tap(-1, 1, 4), tap(0, 1, 5), tap(1, 1, 4), tap(2, 1, 2),
-        tap(-1, 2, 2), tap(0, 2, 3), tap(1, 2, 2),
+        tap(1, 0, 5),
+        tap(2, 0, 3),
+        tap(-2, 1, 2),
+        tap(-1, 1, 4),
+        tap(0, 1, 5),
+        tap(1, 1, 4),
+        tap(2, 1, 2),
+        tap(-1, 2, 2),
+        tap(0, 2, 3),
+        tap(1, 2, 2),
     )
 
 private val SIERRA_LITE = kernel(4, tap(1, 0, 2), tap(-1, 1, 1), tap(0, 1, 1))
@@ -220,24 +228,47 @@ private val SIERRA_LITE = kernel(4, tap(1, 0, 2), tap(-1, 1, 1), tap(0, 1, 1))
 private val BURKES =
     kernel(
         32,
-        tap(1, 0, 8), tap(2, 0, 4),
-        tap(-2, 1, 2), tap(-1, 1, 4), tap(0, 1, 8), tap(1, 1, 4), tap(2, 1, 2),
+        tap(1, 0, 8),
+        tap(2, 0, 4),
+        tap(-2, 1, 2),
+        tap(-1, 1, 4),
+        tap(0, 1, 8),
+        tap(1, 1, 4),
+        tap(2, 1, 2),
     )
 
 private val STUCKI =
     kernel(
         42,
-        tap(1, 0, 8), tap(2, 0, 4),
-        tap(-2, 1, 2), tap(-1, 1, 4), tap(0, 1, 8), tap(1, 1, 4), tap(2, 1, 2),
-        tap(-2, 2, 1), tap(-1, 2, 2), tap(0, 2, 4), tap(1, 2, 2), tap(2, 2, 1),
+        tap(1, 0, 8),
+        tap(2, 0, 4),
+        tap(-2, 1, 2),
+        tap(-1, 1, 4),
+        tap(0, 1, 8),
+        tap(1, 1, 4),
+        tap(2, 1, 2),
+        tap(-2, 2, 1),
+        tap(-1, 2, 2),
+        tap(0, 2, 4),
+        tap(1, 2, 2),
+        tap(2, 2, 1),
     )
 
 private val JARVIS_JUDICE_NINKE =
     kernel(
         48,
-        tap(1, 0, 7), tap(2, 0, 5),
-        tap(-2, 1, 3), tap(-1, 1, 5), tap(0, 1, 7), tap(1, 1, 5), tap(2, 1, 3),
-        tap(-2, 2, 1), tap(-1, 2, 3), tap(0, 2, 5), tap(1, 2, 3), tap(2, 2, 1),
+        tap(1, 0, 7),
+        tap(2, 0, 5),
+        tap(-2, 1, 3),
+        tap(-1, 1, 5),
+        tap(0, 1, 7),
+        tap(1, 1, 5),
+        tap(2, 1, 3),
+        tap(-2, 2, 1),
+        tap(-1, 2, 3),
+        tap(0, 2, 5),
+        tap(1, 2, 3),
+        tap(2, 2, 1),
     )
 
 /** The kernel of an error-diffusion algorithm, or null for ordered dithering. */

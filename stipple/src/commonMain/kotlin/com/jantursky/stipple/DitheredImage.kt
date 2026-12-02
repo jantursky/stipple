@@ -12,8 +12,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.jantursky.stipple.internal.cellGrid
 import com.jantursky.stipple.internal.ditherPixels
 import com.jantursky.stipple.internal.paintCells
-import com.jantursky.stipple.internal.readbackSize
 import com.jantursky.stipple.internal.readPixelsScaled
+import com.jantursky.stipple.internal.readbackSize
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
